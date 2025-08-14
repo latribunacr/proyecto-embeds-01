@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Piscinas por cada 100 habitantes - Ciudad Real</title>
+<style>
+body { font-family: Arial, sans-serif; margin: 20px; background: #f4f4f9; }
+h1 { text-align: center; color: #333; }
+table { border-collapse: collapse; width: 100%; background: white; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+th, td { padding: 10px; text-align: left; border-bottom: 1px solid #ddd; }
+th { background-color: #4CAF50; color: white; cursor: pointer; }
+tr:hover { background-color: #f1f1f1; }
+#searchInput { margin-bottom: 10px; padding: 8px; width: 100%; border: 1px solid #ccc; border-radius: 4px; }
+</style>
+</head>
+<body>
+
+<h1>Piscinas por cada 100 habitantes - Ciudad Real</h1>
+<input type="text" id="searchInput" onkeyup="searchTable()" placeholder="Buscar municipio...">
+
+<table id="piscinasTable">
+<thead>
+<tr>
+<th onclick="sortTable(0)">Municipio</th>
+<th onclick="sortTable(1)">Piscinas</th>
+<th onclick="sortTable(2)">Habitantes</th>
+<th onclick="sortTable(3)">Piscinas por 100 habitantes</th>
+</tr>
+</thead>
+<tbody>
+<!-- Los datos se cargarán con JS -->
+</tbody>
+</table>
+
+<script>
+fetch('data.csv')
+  .then(response => response.text())
+  .then(data => {
+    const rows = data.trim().split('\n').slice(1);
+    const tbody = document.querySelector('#piscinasTable tbody');
+    rows.forEach(row => {
+      const cols = row.split(',');
+      const tr = document.createElement('tr');
+      cols.forEach(col => {
+        const td = document.createElement('td');
+        td.textContent = col;
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
+  });
+
+function searchTable() {
+  const input = document.getElementById('searchInput');
+  const filter = input.value.toLowerCase();
+  const trs = document.querySelectorAll('#piscinasTable tbody tr');
+  trs.forEach(tr => {
+    const txt = tr.textContent.toLowerCase();
+    tr.style.display = txt.includes(filter) ? '' : 'none';
+  });
+}
+
+function sortTable(n) {
+  const table = document.getElementById('piscinasTable');
+  let switching = true, dir = 'asc', switchcount = 0;
+  while (switching) {
+    switching = false;
+    const rows = table.rows;
+    for (let i = 1; i < (rows.length - 1); i++) {
+      let shouldSwitch = false;
+      const x = rows[i].getElementsByTagName('TD')[n];
+      const y = rows[i + 1].getElementsByTagName('TD')[n];
+      let cmpx = isNaN(parseFloat(x.innerHTML)) ? x.innerHTML.toLowerCase() : parseFloat(x.innerHTML);
+      let cmpy = isNaN(parseFloat(y.innerHTML)) ? y.innerHTML.toLowerCase() : parseFloat(y.innerHTML);
+      if (dir === 'asc' ? cmpx > cmpy : cmpx < cmpy) {
+        shouldSwitch = true;
+        break;
+      }
+    if (shouldSwitch) {
+      rows[i].parentNode.insertBefore(rows[i + 1], rows[i]);
+      switching = true;
+      switchcount++;
+    }
+  }
+  if (switchcount === 0 && dir === 'asc') {
+    dir = 'desc';
+    switching = true;
+  }
+ }
+}
+</script>
+
+</body>
+</html>
